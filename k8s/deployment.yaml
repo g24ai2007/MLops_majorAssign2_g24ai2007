@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: olivetti-face-predictor
+  labels:
+    app: olivetti-face
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: olivetti-face
+  template:
+    metadata:
+      labels:
+        app: olivetti-face
+    spec:
+      containers:
+        - name: olivetti-face-container
+          # Replace <your-dockerhub-repo>:<tag> with your pushed image
+          image: <your-dockerhub-username>/olivetti-face:latest
+          ports:
+            - containerPort: 5000
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            initialDelaySeconds: 30
+            periodSeconds: 30
